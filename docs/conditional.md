@@ -116,11 +116,13 @@ pgtrigger.Q(old__char_field__ndf=pgtrigger.F("new__char_field"))
 
     The above is equivalent to doing `pgtrigger.AnyDontChange("char_field")`
 
-Finally, [pgtrigger.Q][] objects can be negated, and-ed, and or-ed just like django `Q` objects:
+Combine [pgtrigger.Q][] objects with `&` and `|`, and negate them with `~`. The field-change helpers, such as [pgtrigger.AnyChange][], are not `Q` objects and cannot be combined with them directly. For an update condition, express the field change as a `Q` comparison instead. For example, this fires when `char_field` changes (including a change to or from `NULL`) or when the new `int_field` is zero:
 
 ```python
-pgtrigger.Q(old__char_field__ndf=pgtrigger.F("new__char_field"))
-| pgtrigger.Q(new__int_field=0)
+condition = (
+    pgtrigger.Q(old__char_field__df=pgtrigger.F("new__char_field"))
+    | pgtrigger.Q(new__int_field=0)
+)
 ```
 
 ## Raw SQL conditions
